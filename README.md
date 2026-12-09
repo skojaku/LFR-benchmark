@@ -24,7 +24,7 @@ The LFR benchmark model for networks. This repository contains a Python wrapper 
 A C++ compiler (g++ or clang++) is required. The executable is compiled during installation.
 
 ```bash
-pip install git+https://github.com/skojaku/LFR-benchmark
+pip install lfr-benchmark
 ```
 
 For development:

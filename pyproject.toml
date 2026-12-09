@@ -3,7 +3,7 @@ requires = ["setuptools>=64", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "lfr"
+name = "lfr-benchmark"
 version = "0.1.0"
 description = "LFR benchmark for networks (Python wrapper of the original C++ code)"
 readme = "README.md"
