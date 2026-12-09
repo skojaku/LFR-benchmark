@@ -21,13 +21,19 @@ The LFR benchmark model for networks. This repository contains a Python wrapper 
 
 ## How to install
 
-To install the LFR-benchmark, follow these steps:
+A C++ compiler (g++ or clang++) is required. The executable is compiled during installation.
+
+```bash
+pip install git+https://github.com/skojaku/LFR-benchmark
+```
+
+For development:
 
 ```bash
 git clone https://github.com/skojaku/LFR-benchmark
 cd LFR-benchmark
-python setup.py build
-pip install -e .
+pip install -e ".[test]"
+pytest test
 ```
 
 ## Usage
@@ -46,6 +52,7 @@ params = {
     "tau": 3.0,    # degree exponent
     "tau2": 2.0,   # community size exponent
     "mu": 0.5,     # mixing rate
+    # "seed": 1,   # optional: random seed (1 to 2,000,000,000)
 }
 
 ng = lfr.NetworkGenerator()
@@ -57,3 +64,5 @@ seed = data["seed"]                # Seed value
 ```
 
 In the code snippet above, you can modify the `params` dictionary to adjust the parameters for network generation according to your needs. After generating the benchmark network using the `ng.generate()` method, you can access the generated network (`net`) as a scipy.csr_sparse matrix, the community information (`community_table`) as a pandas DataFrame, and the seed value (`seed`) used for network generation.
+
+If the parameters are infeasible (for example, the average degree is larger than the maximum degree), `generate` raises `RuntimeError` with the message of the executable.

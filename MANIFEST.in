@@ -1,0 +1,3 @@
+include LICENSE README.md Makefile
+recursive-include src *.cpp
+exclude lfr/benchmark lfr/benchmark.exe

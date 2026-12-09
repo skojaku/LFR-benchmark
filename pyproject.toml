@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lfr"
+version = "0.1.0"
+description = "LFR benchmark for networks (Python wrapper of the original C++ code)"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.8"
+dependencies = ["numpy", "scipy", "pandas"]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.urls]
+Homepage = "https://github.com/skojaku/LFR-benchmark"
+
+[tool.setuptools]
+packages = ["lfr"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+lfr = ["benchmark", "benchmark.exe"]

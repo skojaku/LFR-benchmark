@@ -409,11 +409,7 @@ void statement() {
 bool set_from_file(string & file_name, Parameters & par1) {
 
 
-	int h= file_name.size();
-	char b[h+1];
-	cast_string_to_char(file_name, b);
-	
-	ifstream in(b);
+	ifstream in(file_name.c_str());
 	if (!in.is_open()) {
 		cerr<<"File "<<file_name<<" not found. Where is it?"<<endl;
 		return false;

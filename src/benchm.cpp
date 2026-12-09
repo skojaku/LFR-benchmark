@@ -1789,19 +1789,7 @@ int benchmark(bool excess, bool defect, int num_nodes, double  average_k, int  m
 
 void erase_file_if_exists(string s) {
 
-	char b[100];
-	cast_string_to_char(s, b);
-	
-	
-	ifstream in1(b);
-	
-	if(in1.is_open()) {
-		
-		char rmb[120];
-		sprintf(rmb, "rm %s", b);
-
-		int erase= system(rmb);
-	}
+	remove(s.c_str());	// ignore the error when the file does not exist
 
 
 }

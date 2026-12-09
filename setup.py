@@ -1,44 +1,71 @@
-# -*- coding: utf-8 -*-
-# @Author: Sadamori Kojaku
-# @Date:   2023-06-15 12:16:51
-# @Last Modified by:   Sadamori Kojaku
-# @Last Modified time: 2023-06-15 12:23:23
-import sys
+import os
+import shutil
 import subprocess
+import sys
+from pathlib import Path
 
 from setuptools import setup
 from setuptools.command.build_ext import build_ext
-from setuptools.command.build_py import build_py
-from setuptools import find_packages, setup, Extension
+from setuptools.dist import Distribution
+
+ROOT = Path(__file__).resolve().parent
+SOURCE = ROOT / "src" / "benchm.cpp"
+EXE = "benchmark.exe" if sys.platform.startswith("win") else "benchmark"
 
 
-class Build(build_ext):
-    """Customized setuptools build command - builds protos on build."""
+def find_cxx():
+    cxx = os.environ.get("CXX")
+    candidates = [cxx.split()[0]] if cxx else []
+    candidates += ["c++", "g++", "clang++"]
+    for c in candidates:
+        path = shutil.which(c)
+        if path:
+            return path
+    raise RuntimeError(
+        "A C++ compiler is required to build the LFR executable "
+        "(install g++ or clang++, or set the CXX environment variable)."
+    )
+
+
+def compile_benchmark(out_dir):
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out = out_dir / EXE
+    cmd = [find_cxx(), "-O3", "-funroll-loops", "-o", str(out), str(SOURCE)]
+    print("running", " ".join(cmd))
+    subprocess.check_call(cmd)
+    return out
+
+
+class BuildBenchmark(build_ext):
+    """Compile the C++ executable and place it in the lfr package."""
 
     def run(self):
-        protoc_command = ["make"]
-        if subprocess.call(protoc_command) != 0:
-            sys.exit(-1)
-        super().run()
+        if self.inplace:  # editable install
+            compile_benchmark(ROOT / "lfr")
+        else:
+            compile_benchmark(Path(self.build_lib) / "lfr")
 
 
-class BuildPy(build_py):
-    """Customized setuptools build command - builds protos on build."""
-
-    def run(self):
-        protoc_command = ["make"]
-        if subprocess.call(protoc_command) != 0:
-            sys.exit(-1)
-        super().run()
+try:
+    from setuptools.command.bdist_wheel import bdist_wheel
+except ImportError:  # setuptools < 70.1
+    from wheel.bdist_wheel import bdist_wheel
 
 
-setup(
-    name="lfr",
-    version="0.0",
-    description="LFR benchmark for networks",
-    packages=["lfr"],
-    has_ext_modules=lambda: True,
-    cmdclass={
-        "build_ext": Build,
-    },
-)
+class PlatformWheel(bdist_wheel):
+    """The wheel holds a standalone executable: it depends on the platform, not on the Python version."""
+
+    def get_tag(self):
+        _, _, plat = super().get_tag()
+        return "py3", "none", plat
+
+
+class BinaryDistribution(Distribution):
+    """Tell setuptools the wheel contains a platform-specific binary."""
+
+    def has_ext_modules(self):
+        return True
+
+
+setup(cmdclass={"build_ext": BuildBenchmark, "bdist_wheel": PlatformWheel}, distclass=BinaryDistribution)

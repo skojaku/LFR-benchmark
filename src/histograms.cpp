@@ -638,7 +638,7 @@ int int_histogram (vector <int> &c, ostream & out) {
 	
 	prints(hist, out);
 
-
+	return 0;
 
 }
 
@@ -667,7 +667,7 @@ int int_histogram (deque <int> &c, ostream & out) {
 	
 	prints(hist, out);
 
-
+	return 0;
 
 }
 

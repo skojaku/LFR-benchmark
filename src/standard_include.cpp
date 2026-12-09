@@ -3,6 +3,8 @@
 
 
 #include <math.h>
+#include <cstdio>
+#include <cstdlib>
 #include <iostream>
 #include <deque>
 #include <set>
